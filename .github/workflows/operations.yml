@@ -1,0 +1,22 @@
+name: Operations
+# Every Monday and on demand: compares src/operations.json with the OpenAPI document served by
+# api.kmerhosting.com, so that the SDK learns of new operations.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate from the live document
+        run: python3 -I scripts/sync-operations.py https://api.kmerhosting.com/openapi.json src/operations.json
+      - name: Fail when the table changed
+        run: git diff --exit-code -- src/operations.json

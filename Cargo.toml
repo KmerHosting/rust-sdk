@@ -1,0 +1,27 @@
+[package]
+name = "kmerhosting"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "Apache-2.0"
+description = "Official Rust SDK for the KmerHosting API: every operation a customer can do in the Dashboard."
+repository = "https://github.com/KmerHosting/rust-sdk"
+readme = "README.md"
+keywords = ["kmerhosting", "hosting", "domains", "vps", "api"]
+categories = ["api-bindings", "web-programming::http-client"]
+
+[dependencies]
+bytes = "1"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+tokio = { version = "1", features = ["full"] }
+
+[[example]]
+name = "account"
