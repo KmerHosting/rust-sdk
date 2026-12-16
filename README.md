@@ -29,7 +29,7 @@ servers, the partner and reseller program and the affiliate program (235 operati
 
 ```toml
 [dependencies]
-kmerhosting = { git = "https://github.com/KmerHosting/rust-sdk", tag = "v0.1.0" }
+kmerhosting = { git = "https://github.com/KmerHosting/rust-sdk", tag = "v0.2.0" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 serde_json = "1"
 ```
