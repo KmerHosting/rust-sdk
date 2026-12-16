@@ -1,11 +1,29 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-inline-white.png">
+  <img src=".github/assets/logo-inline-blue.png" alt="KmerHosting" height="56">
+</picture>
+
 # KmerHosting Rust SDK
 
-[![CI](https://github.com/KmerHosting/rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/KmerHosting/rust-sdk/actions/workflows/ci.yml)
+**Every operation of the KmerHosting API, from Rust.**
+
+[![CI](https://github.com/KmerHosting/rust-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KmerHosting/rust-sdk/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg?logo=rust)](https://www.rust-lang.org)
+[![Ubuntu 24.04](https://img.shields.io/badge/CI-Ubuntu%2024.04-e95420.svg?logo=ubuntu&logoColor=white)](.github/workflows/ci.yml)
+
+[API reference](https://api.kmerhosting.com/docs) · [Operations](src/operations.json)
+
+</div>
+
+---
 
 The official Rust client for the [KmerHosting API](https://api.kmerhosting.com/docs). Everything a
 customer can do in the KmerHosting Dashboard for their own account can be done with it: account,
-support, billing and credit recharges, Domains, Email Hosting, Shared Hosting, LXC servers, the
-partner and reseller program and the affiliate program (231 operations).
+support, billing, credit recharges and pending orders, Domains, Email Hosting, Shared Hosting, LXC
+servers, the partner and reseller program and the affiliate program (235 operations).
 
 ## Install
 
@@ -52,16 +70,21 @@ The full list is in [`src/operations.json`](src/operations.json) and in the API 
 
 ## Changes, purchases and recharges
 
-- A change (`write: true`) is sent with an `Idempotency-Key`. The SDK makes one unless you pass your
+- **Idempotency:** a change (`write: true`) is sent with an `Idempotency-Key`. The SDK makes one unless you pass your
   own with `Args::idempotency_key`; reuse your key to retry safely, the API answers it once.
-- Purchases, renewals, upgrades and extra storage are paid from the account credit and need the
+- **Purchases:** purchases, renewals, upgrades and extra storage are paid from the account credit and need the
   `orders:write` scope, which an API key may use only from its allowed IPv4 addresses.
   `Operation::spends_credit` tells them apart.
-- Credit is added with `billing.recharges.create` and a CamerPay or NotchPay gateway (`camerpay`,
+- **Recharges:** credit is added with `billing.recharges.create` and a CamerPay or NotchPay gateway (`camerpay`,
   `paypal`, `notchpay`, `camerpay_momo`). The answer holds the payment link; the customer confirms
   the payment there.
-- Account security (password, two-step sign-in, sessions, API keys, account deletion) stays in the
-  Dashboard.
+- **Pending orders:** a Shared Hosting purchase or a domain registration or transfer made in the
+  Dashboard without enough credit waits 14 days as a pending order. `billing.orders.list` gives each
+  one with its payment link; `billing.orders.pay` pays one from the account credit (`orders:write`).
+- **Failed recharges:** `billing.recharges.list` shows them, `billing.recharges.create` with
+  `retryOf` retries them, and `billing.recharges.abandon` marks them abandoned.
+- **Account security:** the password, two-step sign-in, sessions, API keys and account deletion stay
+  in the Dashboard.
 
 ## Errors
 

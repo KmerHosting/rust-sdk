@@ -100,6 +100,27 @@ async fn changes_send_a_json_body_and_an_idempotency_key() {
 }
 
 #[tokio::test]
+async fn pending_orders_and_failed_recharges() {
+    let (client, log) = server().await;
+    client.call("billing.orders.list", Args::new()).await.unwrap();
+    client
+        .call("billing.orders.pay", Args::new().body(json!({ "token": "tok" })))
+        .await
+        .unwrap();
+    client
+        .call("billing.recharges.abandon", Args::new().body(json!({ "topupIds": ["r-1"] })))
+        .await
+        .unwrap();
+    let seen = log.lock().unwrap().clone();
+    assert_eq!((seen[0].method.as_str(), seen[0].uri.as_str()), ("GET", "/v1/billing/orders"));
+    assert_eq!((seen[1].method.as_str(), seen[1].uri.as_str()), ("POST", "/v1/billing/orders/pay"));
+    assert!(header(&seen[1], "idempotency-key").is_some());
+    assert_eq!(seen[2].uri.as_str(), "/v1/billing/recharges/abandon");
+    assert!(kmerhosting::find("billing.orders.pay").unwrap().spends_credit());
+    assert!(!kmerhosting::find("billing.recharges.list").unwrap().spends_credit());
+}
+
+#[tokio::test]
 async fn api_errors_keep_their_code_message_and_request_id() {
     let (client, _) = server().await;
     let error = client
