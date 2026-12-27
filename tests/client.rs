@@ -37,6 +37,17 @@ async fn handler(State(log): State<Log>, request: Request) -> Response {
             axum::Json(json!({ "error": { "code": "insufficient_credit", "message": "Add credit to continue." } })),
         )
             .into_response(),
+        "/v1/lxc/usage" => (
+            StatusCode::TOO_MANY_REQUESTS,
+            [("retry-after", "120")],
+            axum::Json(json!({ "error": { "code": "operation_quota_exceeded", "message": "Try again later." } })),
+        )
+            .into_response(),
+        "/v1/lxc/instances" => (
+            StatusCode::FORBIDDEN,
+            axum::Json(json!({ "error": { "code": "free_plan_dashboard_only", "message": "Claim free plans in the Dashboard." } })),
+        )
+            .into_response(),
         _ => axum::Json(json!({ "data": { "ok": true } })).into_response(),
     }
 }
@@ -165,4 +176,17 @@ async fn unknown_operations_are_refused_before_sending() {
         Err(Error::UnknownOperation(_))
     ));
     assert!(log.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn quotas_carry_retry_after_and_free_plans_stay_in_the_dashboard() {
+    let (client, log) = server().await;
+    let error = client.call("lxc.usage", Args::new()).await.unwrap_err();
+    assert_eq!((error.status(), error.code()), (Some(429), Some("operation_quota_exceeded")));
+    assert_eq!(error.retry_after(), Some(120));
+    assert_eq!(log.lock().unwrap()[0].uri, "/v1/lxc/usage");
+
+    let error = client.call("lxc.instances.list", Args::new()).await.unwrap_err();
+    assert_eq!((error.status(), error.code()), (Some(403), Some("free_plan_dashboard_only")));
+    assert_eq!(error.retry_after(), None);
 }

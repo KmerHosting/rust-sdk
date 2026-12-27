@@ -1,9 +1,8 @@
 //! Official Rust SDK for the [KmerHosting API](https://api.kmerhosting.com/docs).
 //!
-//! Everything a customer can do in the KmerHosting Dashboard for their own account can be done
-//! through the API: account, support, billing and credit recharges, Domains, Email Hosting, Shared
-//! Hosting, LXC servers, the partner and reseller program and the affiliate program. Each operation
-//! has a name (`support.tickets.create`) and is listed by [`operations()`] with its scope, path
+//! Manage your KmerHosting services from Rust: domains, DNS, email, hosting, VPS, billing and
+//! support. Some actions stay in the Dashboard on purpose. The client calls every operation of the
+//! API by name (`support.tickets.create`); [`operations()`] lists each one with its scope, path
 //! parameters and fields.
 //!
 //! ```no_run
@@ -30,6 +29,11 @@
 //! `orders:write` scope, which an API key may use only from its allowed IPv4 addresses. Credit is
 //! added with a CamerPay or NotchPay recharge (`billing.recharges.create`) that the customer
 //! confirms on the payment page.
+//!
+//! Free hosting and a Free VPS are claimed in the Dashboard: the API refuses that with `403`
+//! `free_plan_dashboard_only` and only reads them. Some operations have a quota per account; past
+//! it the API answers `429` `operation_quota_exceeded`, and [`Error::Api`] carries the
+//! `Retry-After` seconds in `retry_after`.
 
 mod client;
 mod error;
