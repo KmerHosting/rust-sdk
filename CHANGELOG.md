@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/KmerHosting/rust-sdk/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* follow the API anti-abuse limits (231 operations) ([#6](https://github.com/KmerHosting/rust-sdk/issues/6)) ([fe76625](https://github.com/KmerHosting/rust-sdk/commit/fe76625b7d104e73bc5b49858f24e7202e1ca305))
+
 ## [0.2.0](https://github.com/KmerHosting/rust-sdk/compare/v0.1.0...v0.2.0) (2026-12-16)
 
 
