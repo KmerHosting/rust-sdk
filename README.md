@@ -20,10 +20,10 @@
 
 ---
 
-The official Rust client for the [KmerHosting API](https://api.kmerhosting.com/docs). Everything a
-customer can do in the KmerHosting Dashboard for their own account can be done with it: account,
-support, billing, credit recharges and pending orders, Domains, Email Hosting, Shared Hosting, LXC
-servers, the partner and reseller program and the affiliate program (235 operations).
+The official Rust client for the [KmerHosting API](https://api.kmerhosting.com/docs). Manage your
+KmerHosting services from Rust: domains, DNS, email, hosting, VPS, billing and support. Some actions
+stay in the Dashboard on purpose. The client calls every operation of the API by name (231
+operations).
 
 ## Install
 
@@ -86,11 +86,34 @@ The full list is in [`src/operations.json`](src/operations.json) and in the API 
 - **Account security:** the password, two-step sign-in, sessions, API keys and account deletion stay
   in the Dashboard.
 
+## Limits
+
+The API is made for managing your services, not for automating sign-ups or promotions, so some
+actions stay in the Dashboard:
+
+- **Free plans:** free hosting and a Free VPS are claimed in the Dashboard. A call that would claim
+  one is refused with `403` and the code `free_plan_dashboard_only`. Through the API, free hosting
+  and a Free VPS can be read but not changed.
+- **Quotas:** some operations may be called only a few times per account in a given period. Past
+  that the API answers `429` with the code `operation_quota_exceeded` and a `Retry-After` header;
+  the error's `retry_after` gives the seconds to wait.
+
+```rust
+match client.call("lxc.usage", Args::new()).await {
+    Ok(usage) => println!("{usage:#}"),
+    Err(error) if error.code() == Some("operation_quota_exceeded") => {
+        println!("try again in {} seconds", error.retry_after().unwrap_or(60));
+    }
+    Err(error) => return Err(error),
+}
+```
+
 ## Errors
 
 An API error is `Error::Api` with the HTTP status, the API's `code` (for example `insufficient_scope`,
-`source_ipv4_not_allowed` or `insufficient_credit`), its message, the request id and, on a `429`,
-`retry_after`. A missing path parameter or required field is refused before anything is sent.
+`source_ipv4_not_allowed`, `insufficient_credit`, `free_plan_dashboard_only` or
+`operation_quota_exceeded`), its message, the request id and, on a `429`, `retry_after` (the
+`Retry-After` header, in seconds). A missing path parameter or required field is refused before anything is sent.
 
 ## Files
 

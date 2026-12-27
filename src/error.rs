@@ -11,7 +11,8 @@ pub enum Error {
         code: String,
         message: String,
         request_id: Option<String>,
-        /// Seconds to wait before retrying, on a `429`.
+        /// Seconds to wait before retrying, from the `Retry-After` header of a `429` (for example
+        /// `operation_quota_exceeded`, when an operation's quota for the account is used up).
         retry_after: Option<u64>,
     },
     /// No API key: set `KMERHOSTING_API_KEY` or pass one to [`crate::Client::new`].
@@ -39,10 +40,19 @@ impl Error {
         }
     }
 
-    /// The API's error code, such as `insufficient_scope` or `insufficient_credit`.
+    /// The API's error code, such as `insufficient_scope`, `insufficient_credit`,
+    /// `free_plan_dashboard_only` or `operation_quota_exceeded`.
     pub fn code(&self) -> Option<&str> {
         match self {
             Error::Api { code, .. } => Some(code),
+            _ => None,
+        }
+    }
+
+    /// Seconds to wait before retrying, when the API sent `Retry-After` (on a `429`).
+    pub fn retry_after(&self) -> Option<u64> {
+        match self {
+            Error::Api { retry_after, .. } => *retry_after,
             _ => None,
         }
     }

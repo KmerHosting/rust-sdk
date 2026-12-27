@@ -87,6 +87,20 @@ mod tests {
         assert!(find("billing.recharges.create").unwrap().write);
         assert!(find("hosting.services.purchase").unwrap().spends_credit());
         assert!(by_tag("lxc").any(|op| op.name == "lxc.ssh_keys.add"));
+        assert_eq!(find("lxc.usage").unwrap().path, "/v1/lxc/usage");
+    }
+
+    #[test]
+    fn operations_kept_in_the_dashboard_are_not_listed() {
+        for name in [
+            "referral.attach",
+            "support.tickets.rate",
+            "billing.refunds.create",
+            "partner.activate",
+            "affiliate.payouts.request",
+        ] {
+            assert!(find(name).is_none(), "{name}");
+        }
     }
 
     #[test]
