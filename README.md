@@ -22,7 +22,7 @@
 
 The official Rust client for the [KmerHosting API](https://api.kmerhosting.com/docs). Manage your
 KmerHosting services from Rust: domains, DNS, email, hosting, VPS, billing and support. Some actions
-stay in the Dashboard on purpose. The client calls every operation of the API by name (231
+stay in the Dashboard on purpose. The client calls every operation of the API by name (240
 operations).
 
 ## Install
@@ -51,7 +51,7 @@ async fn main() -> kmerhosting::Result<()> {
         .call("lxc.instances.read", Args::new().param("serviceId", "8c1f0d4e-..."))
         .await?;
     let ticket = client
-        .call("support.tickets.create", Args::new().body(json!({ "subject": "DNS", "message": "Hello" })))
+        .call("support.tickets.create", Args::new().body(json!({ "recipient": "support@kmerhosting.com", "subject": "DNS", "message": "Hello" })))
         .await?;
     Ok(())
 }

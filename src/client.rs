@@ -207,7 +207,7 @@ impl Client {
     /// let client = Client::from_env()?;
     /// let account = client.call("account.read", Args::new()).await?;
     /// let ticket = client
-    ///     .call("support.tickets.create", Args::new().body(json!({ "subject": "DNS", "message": "Hello" })))
+    ///     .call("support.tickets.create", Args::new().body(json!({ "recipient": "support@kmerhosting.com", "subject": "DNS", "message": "Hello" })))
     ///     .await?;
     /// # Ok(()) }
     /// ```
