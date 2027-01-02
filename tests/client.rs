@@ -95,7 +95,7 @@ async fn changes_send_a_json_body_and_an_idempotency_key() {
         .call(
             "support.tickets.create",
             Args::new()
-                .body(json!({ "subject": "DNS", "message": "Hello" }))
+                .body(json!({ "recipient": "support@kmerhosting.com", "subject": "DNS", "message": "Hello" }))
                 .idempotency_key("ticket-0001"),
         )
         .await
@@ -106,7 +106,7 @@ async fn changes_send_a_json_body_and_an_idempotency_key() {
     assert_eq!(header(&seen, "content-type"), Some("application/json"));
     assert_eq!(
         serde_json::from_str::<Value>(&seen.body).unwrap(),
-        json!({ "subject": "DNS", "message": "Hello" })
+        json!({ "recipient": "support@kmerhosting.com", "subject": "DNS", "message": "Hello" })
     );
 }
 
