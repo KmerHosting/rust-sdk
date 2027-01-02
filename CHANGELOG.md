@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/KmerHosting/rust-sdk/compare/v0.3.0...v0.4.0) (2027-01-02)
+
+
+### Features
+
+* LXC backups and rescue mode (240 operations) ([#9](https://github.com/KmerHosting/rust-sdk/issues/9)) ([2be3157](https://github.com/KmerHosting/rust-sdk/commit/2be3157bd375e18d4ae01539eca1567ed8973290))
+
 ## [0.3.0](https://github.com/KmerHosting/rust-sdk/compare/v0.2.0...v0.3.0) (2026-12-27)
 
 
